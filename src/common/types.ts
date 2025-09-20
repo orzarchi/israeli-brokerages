@@ -1,10 +1,34 @@
+import { Money } from "./Money";
 import BigNumber from "bignumber.js";
+
+export type Quote = {
+  created?: Date;
+  amount: Money;
+  timestamp: Date;
+  symbol: string;
+  exchange?: string;
+};
 
 export type ExchangeRate = {
   rate: BigNumber;
   timestamp: Date;
   symbol: Currency;
   crossSymbol: Currency;
+};
+
+export type ExchangeRateRequest = {
+  date: Date;
+  currency: Currency;
+};
+
+export type QuoteRequest = {
+  date: Date;
+  symbol: string;
+  currency: Currency;
+};
+
+export type LatestQuotesRequest = {
+  [symbol: string]: { currency: Currency; exchange?: string };
 };
 
 export const SUPPORTED_CURRENCIES = [

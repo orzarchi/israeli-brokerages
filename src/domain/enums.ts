@@ -26,6 +26,11 @@ export const ORDERNET_EXCHANGE_CODES: Record<string, Exchange> = {
   GR: Exchange.FRA,
 };
 
+export enum CorporateActionType {
+  SYMBOL_CHANGE = "SYMBOL_CHANGE",
+  SPLIT = "SPLIT",
+}
+
 export enum PositionSide {
   LONG = "LONG",
   SHORT = "SHORT",
