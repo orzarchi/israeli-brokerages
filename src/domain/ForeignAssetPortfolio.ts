@@ -94,9 +94,12 @@ export default class ForeignAssetPortfolio {
   }
 
   private tryToPayCommissions() {
+    const clearedBalance = this.clearedBalance.get();
+    const comparison = clearedBalance.comparedTo(this.unpaidCommissions);
     if (
       !this.unpaidCommissions.isZero() &&
-      this.clearedBalance.get().comparedTo(this.unpaidCommissions) >= 0
+      comparison !== null &&
+      comparison >= 0
     ) {
       this.clearedBalance.decrease(this.unpaidCommissions);
       this.unpaidCommissions = ZERO;

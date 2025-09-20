@@ -92,7 +92,8 @@ export default class Portfolio {
     symbol: string;
     currency: Currency;
   }> = [];
-  private oldPositions: Record<string, { end: Date; position: Position }[]> = {};
+  private oldPositions: Record<string, { end: Date; position: Position }[]> =
+    {};
 
   clone() {
     const portfolio = new Portfolio();
@@ -214,7 +215,9 @@ export default class Portfolio {
         quantity: ZERO,
         averagePrice: ZERO,
         currency,
-        quote: price ? { price, timestamp: this.currentEvent.timestamp } : undefined,
+        quote: price
+          ? { price, timestamp: this.currentEvent.timestamp }
+          : undefined,
         name: undefined,
         isOption,
         timestamp: this.currentEvent.timestamp,
@@ -377,7 +380,12 @@ export default class Portfolio {
     const position = this.getPosition(event.symbol);
     if (position && position.trades.length) {
       const lastTrade = _.last(position.trades);
-      if (!lastTrade.exchangeRate && lastTrade.displayCost.eq(event.cost)) {
+      if (
+        lastTrade &&
+        !lastTrade.exchangeRate &&
+        lastTrade.displayCost.eq(event.cost) &&
+        event.exchangeRate !== undefined
+      ) {
         lastTrade.setExchangeRate(event.exchangeRate);
       }
     }
@@ -612,7 +620,9 @@ export default class Portfolio {
       ordernetSymbol: event.ordernetSymbol,
     });
 
-    position.setOrdernetSymbol(event.ordernetSymbol);
+    if (event.ordernetSymbol) {
+      position.setOrdernetSymbol(event.ordernetSymbol);
+    }
 
     this.decreasePosition(position, event.quantity);
   }
@@ -926,12 +936,15 @@ export default class Portfolio {
       { ordernetSymbol: event.ordernetSymbol }
     );
     this.increasePosition(position, event.quantity, event.price);
+    const templateExchangeRate = template?.trades.find(
+      (x) => !!x.exchangeRate
+    )?.exchangeRate;
     this.recordTrade(
       position,
       OrderSide.BUY,
       event.quantity,
       event.price,
-      template?.trades.find((x) => !!x.exchangeRate).exchangeRate
+      templateExchangeRate
     );
   }
 
@@ -955,11 +968,18 @@ export default class Portfolio {
   static applyEvent(portfolio: Portfolio, event: BaseEvent) {
     const eventName = event.constructor.name.replace("Event", "");
     const handledMethodName = `apply${eventName}`;
-    if (!(handledMethodName in portfolio)) {
+    const handler = (
+      portfolio as Portfolio & {
+        [key: string]: ((evt: BaseEvent) => void) | undefined;
+      }
+    )[handledMethodName];
+
+    if (typeof handler !== "function") {
       throw new Error(`Missing method ${handledMethodName}`);
     }
+
     portfolio.currentEvent = event;
-    portfolio[handledMethodName](event);
+    handler.call(portfolio, event);
 
     return portfolio;
   }
@@ -1080,12 +1100,17 @@ export default class Portfolio {
         previousPositionLifetimes?.length,
         `Symbol ${symbol} has no closing trade`
       );
-      latestKnownPosition = _.last(previousPositionLifetimes).position;
+      const previousLifetime = _.last(previousPositionLifetimes);
+      assert(previousLifetime, `Symbol ${symbol} has no closing trade`);
+      latestKnownPosition = previousLifetime.position;
     }
+
+    const closingTrade = _.last(latestKnownPosition.trades);
+    assert(closingTrade, `Symbol ${symbol} has no closing trade`);
 
     return {
       latestPosition: latestKnownPosition,
-      closingTrade: _.last(latestKnownPosition.trades),
+      closingTrade,
     };
   }
 }

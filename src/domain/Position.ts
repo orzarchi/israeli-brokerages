@@ -331,8 +331,15 @@ export default class Position {
         openLots.push(trade.clone());
       } else {
         let quantityLeftToCancelOut = trade.quantity;
-        while (openLots.length && quantityLeftToCancelOut.comparedTo(0) > 0) {
+        while (openLots.length > 0) {
+          const comparison = quantityLeftToCancelOut.comparedTo(0);
+          if (comparison === null || comparison <= 0) {
+            break;
+          }
           const executionCost = openLots[0];
+          if (!executionCost) {
+            break;
+          }
           const cancelOut = BigNumber.min(
             executionCost.quantity,
             quantityLeftToCancelOut

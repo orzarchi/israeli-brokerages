@@ -52,7 +52,12 @@ export default class PortfolioIterator {
   }
 
   get latestTransactionDate() {
-    return !this.events.length ? null : _.last(this.events).timestamp;
+    if (!this.events.length) {
+      return null;
+    }
+
+    const lastEvent = _.last(this.events);
+    return lastEvent ? lastEvent.timestamp : null;
   }
 
   get handledEvents() {
@@ -73,33 +78,41 @@ export default class PortfolioIterator {
 
   advanceToStartOfDate(date: Date, visitor?: PortfolioVisitor) {
     const portfolioIterator = this.clone();
-    if (!this.events.length || this.events[0].timestamp >= date) {
+    if (
+      !portfolioIterator.events.length ||
+      portfolioIterator.events[0].timestamp >= date
+    ) {
       return portfolioIterator;
     }
 
     let currentPortfolio = portfolioIterator.portfolio.clone();
+    const currentEvent = portfolioIterator.currentEvent;
 
-    if (visitor) {
-      visitor(
-        portfolioIterator.currentEvent,
-        currentPortfolio,
-        null,
-        portfolioIterator.clone()
-      );
+    if (visitor && currentEvent) {
+      visitor(currentEvent, currentPortfolio, null, portfolioIterator.clone());
     }
 
-    while (
-      portfolioIterator.hasNext &&
-      portfolioIterator.nextEvent.timestamp < date &&
-      portfolioIterator.advanceOne()
-    ) {
+    while (portfolioIterator.hasNext) {
+      const nextEvent = portfolioIterator.nextEvent;
+      if (!nextEvent || nextEvent.timestamp >= date) {
+        break;
+      }
+
+      if (!portfolioIterator.advanceOne()) {
+        break;
+      }
+
       if (visitor) {
-        visitor(
-          portfolioIterator.currentEvent,
-          portfolioIterator.portfolio,
-          currentPortfolio,
-          portfolioIterator.clone()
-        );
+        const iteratorAtEvent = portfolioIterator.clone();
+        const handledEvent = portfolioIterator.currentEvent;
+        if (handledEvent) {
+          visitor(
+            handledEvent,
+            portfolioIterator.portfolio,
+            currentPortfolio,
+            iteratorAtEvent
+          );
+        }
         currentPortfolio = portfolioIterator.portfolio.clone();
       }
     }
@@ -113,7 +126,7 @@ export default class PortfolioIterator {
     endDate: Date,
     visitor?: PortfolioVisitor<T>
   ): T[] {
-    const events = [];
+    const events: T[] = [];
     const portfolioIterator = this.reset().advanceToStartOfDate(startDate);
     portfolioIterator.advanceToStartOfDate(
       endDate,
@@ -131,7 +144,11 @@ export default class PortfolioIterator {
   }
 
   visitAllEvents(endDate: Date, visitor?: PortfolioVisitor<BaseEvent>) {
-    const events = [];
+    if (!this.events.length) {
+      return [];
+    }
+
+    const events: BaseEvent[] = [];
     const portfolioIterator = this.reset().advanceToStartOfDate(
       this.events[0].timestamp
     );
@@ -156,10 +173,11 @@ export default class PortfolioIterator {
     }
 
     const startEvent = this.currentEvent || this.events[0];
+    const lastEvent = this.events[this.events.length - 1];
     return this.getEventsOfType(
       eventType,
       startEvent.timestamp,
-      addDays(this.events.slice(-1)[0].timestamp, 1),
+      addDays(lastEvent.timestamp, 1),
       visitor
     );
   }

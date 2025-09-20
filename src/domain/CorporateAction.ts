@@ -23,7 +23,7 @@ export class CorporateAction {
         const symbolChangedEvent = new SymbolChangedEvent(
           this.symbol,
           this.newSymbol,
-          this.newIsin
+          this.newIsin ?? ""
         );
         symbolChangedEvent.timestamp = this.timestamp;
         return symbolChangedEvent;
