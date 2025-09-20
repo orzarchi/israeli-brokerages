@@ -2,6 +2,15 @@ export {
   default as OrdernetEventGenerator,
   OrdernetEventGeneratorOptions,
 } from "./ordernet/OrdernetEventGenerator";
+export {
+  default as OrdernetPortfolioBuilder,
+  OrdernetPortfolioBuilderOptions,
+} from "./ordernet/OrdernetPortfolioBuilder";
+export {
+  default as OrdernetFileLoader,
+  OrdernetFileLoaderOptions,
+} from "./ordernet/OrdernetFileLoader";
+export { OrdernetFileLoadingError } from "./ordernet/exceptions";
 
 export { default as Portfolio } from "./domain/Portfolio";
 export {
@@ -27,3 +36,5 @@ export * from "./common/types";
 export * from "./common/formatting";
 export * from "./common/Money";
 export * from "./common/securities";
+export * from "./common/dates";
+export * from "./common/currency";

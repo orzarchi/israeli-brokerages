@@ -119,14 +119,15 @@ export default class Portfolio {
     positionIdentifierHints?: PositionIdentifierHints
   ): Position {
     const position = this.getPosition(symbol, side, positionIdentifierHints);
-    this.assert(
-      position,
-      `No position exists with symbol ${symbol} and side ${side}. Current positions ${this.positions.map(
-        (x) => x.symbol
-      )}`,
-      ERROR_CODES.MISSING_POSITION,
-      symbol
-    );
+    if (!position) {
+      throw new IntegrityError(
+        `No position exists with symbol ${symbol} and side ${side}. Current positions ${this.positions.map(
+          (x) => x.symbol
+        )}`,
+        ERROR_CODES.MISSING_POSITION,
+        symbol
+      );
+    }
     return position;
   }
 
@@ -151,12 +152,13 @@ export default class Portfolio {
           quantity.decimalPlaces(0, BigNumber.ROUND_FLOOR)
       );
     }
-    this.assert(
-      right,
-      `No right exists with symbol ${symbol}`,
-      ERROR_CODES.MISSING_RIGHT,
-      symbol
-    );
+    if (!right) {
+      throw new IntegrityError(
+        `No right exists with symbol ${symbol}`,
+        ERROR_CODES.MISSING_RIGHT,
+        symbol
+      );
+    }
     return right;
   }
 

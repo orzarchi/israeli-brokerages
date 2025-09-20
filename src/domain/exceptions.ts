@@ -1,5 +1,5 @@
 import { BaseEvent } from "./events";
-import FileTransaction from "../technical/FileTransaction";
+import FileTransaction from "../ordernet/FileTransaction";
 import { ERROR_CODES } from "./enums";
 
 export class OrdernetError extends Error {}

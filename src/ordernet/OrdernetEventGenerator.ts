@@ -52,7 +52,7 @@ import {
   ZERO,
 } from "../domain/consts";
 import { Currency, OptionContract } from "../common/types";
-import FileTransaction from "../technical/FileTransaction";
+import FileTransaction from "./FileTransaction";
 import { KnownOrdernetOperationCodes } from "./enums";
 import { ORDERNET_EXCHANGE_CODES } from "./enums";
 import { OrderSide } from "../domain/enums";
