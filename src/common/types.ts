@@ -58,3 +58,7 @@ export type OptionContract = {
   type: "C" | "P";
   strikePrice: BigNumber;
 };
+export enum BrokerType {
+  ORDERNET = "ORDERNET",
+  INTERACTIVEBROKERS = "INTERACTIVEBROKERS",
+}

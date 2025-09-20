@@ -43,23 +43,24 @@ import {
   WithdrawEvent,
   OverdraftInterestCollectedEvent,
   ForeignSharesTradeFundReceived,
-} from "./events";
+} from "../domain/events";
 import {
   ACCOUNT_CURRENCY,
   CURRENCY_CONVERSION_DECIMAL_PLACES,
   ONE,
   ORDERNET_CALCULATION_NEW_VERSION_PRICE_CALCULATION,
   ZERO,
-} from "./consts";
+} from "../domain/consts";
 import { Currency, OptionContract } from "../common/types";
 import FileTransaction from "../technical/FileTransaction";
-import { KnownOrdernetOperationCodes, ORDERNET_EXCHANGE_CODES } from "./enums";
-import { OrderSide } from "./enums";
+import { KnownOrdernetOperationCodes } from "./enums";
+import { ORDERNET_EXCHANGE_CODES } from "./enums";
+import { OrderSide } from "../domain/enums";
 import BigNumber from "bignumber.js";
 import { parse, startOfDay } from "date-fns";
-import { hasEnglish, hasHebrew, isEmptyNumberOrZero } from "./utils";
+import { hasEnglish, hasHebrew, isEmptyNumberOrZero } from "../domain/utils";
 import assert from "assert";
-import { OrdernetUnsupportedEventError } from "./exceptions";
+import { OrdernetUnsupportedEventError } from "../domain/exceptions";
 
 const HEBREW_REGEX = /[\u0590-\u05FF]/g;
 const FULLNAME_THEN_SYMBOL_REGEX = /[\w.\- |']+ ?\((\w+)\)?/;

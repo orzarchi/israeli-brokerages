@@ -1,7 +1,7 @@
 export {
   default as OrdernetEventGenerator,
   OrdernetEventGeneratorOptions,
-} from "./domain/OrdernetEventGenerator";
+} from "./ordernet/OrdernetEventGenerator";
 
 export { default as Portfolio } from "./domain/Portfolio";
 export {
