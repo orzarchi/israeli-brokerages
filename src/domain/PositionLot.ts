@@ -85,11 +85,8 @@ export class PositionLot {
       return ZERO;
     }
 
-    if (!this.exchangeRate) {
-      throw new Error("Missing exchange rate");
-    }
-
-    return this.price.multipliedBy(this.exchangeRate);
+    const exchangeRate = this.exchangeRate ?? new BigNumber(NaN);
+    return this.price.multipliedBy(exchangeRate);
   }
 
   setExchangeRate(exchangeRate: BigNumber) {

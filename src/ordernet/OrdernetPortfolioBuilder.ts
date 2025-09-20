@@ -25,6 +25,50 @@ export default class OrdernetPortfolioBuilder {
     this.patchRegisterKnownStock();
   }
 
+  mergeTransactionSets(
+    newTransactions: FileTransaction[] = [],
+    existingTransactions: FileTransaction[] = [],
+    fixExisting = false
+  ): [FileTransaction[], FileTransaction[]] {
+    const existingTransactionsMap = new Map(
+      this.getUniqueIdsForBatch(existingTransactions).map((id, index) => [
+        id,
+        existingTransactions[index],
+      ])
+    );
+
+    const newTransactionsWithIds = this.getUniqueIdsForBatch(
+      newTransactions
+    ).map((id, index) => [id, newTransactions[index]] as const);
+
+    if (!newTransactions.length) {
+      return [[], existingTransactions];
+    }
+
+    const earliestTx = _.minBy(newTransactions, (tx) => tx.date.valueOf());
+    const lastTx = _.maxBy(newTransactions, (tx) => tx.date.valueOf());
+
+    const reallyNewTxs = newTransactionsWithIds
+      .filter(([id]) => !existingTransactionsMap.has(id))
+      .map(([, tx]) => tx);
+
+    let combinedTxs: FileTransaction[];
+
+    if (fixExisting && earliestTx && lastTx) {
+      combinedTxs = existingTransactions
+        .filter(
+          (tx) =>
+            tx.date.valueOf() < earliestTx.date.valueOf() ||
+            tx.date.valueOf() > lastTx.date.valueOf()
+        )
+        .concat(newTransactions);
+    } else {
+      combinedTxs = existingTransactions.concat(reallyNewTxs);
+    }
+
+    return [reallyNewTxs, _.sortBy(combinedTxs, (tx) => tx.date.valueOf())];
+  }
+
   getOrdernetPortfolioIterator(
     orderNetTransactions: FileTransaction[],
     externalEvents: BaseEvent[] = []
@@ -73,10 +117,8 @@ export default class OrdernetPortfolioBuilder {
 
   private applyStoredNames(portfolio: Portfolio) {
     portfolio.positions.forEach((position) => {
-      const name = this.stockNames.get(position.symbol);
-      if (name) {
-        position.setName(name);
-      }
+      const name = this.stockNames.get(position.symbol) ?? position.symbol;
+      position.setName(name);
     });
   }
 
@@ -121,5 +163,21 @@ export default class OrdernetPortfolioBuilder {
     finalTx.push(...txForCurrentDay);
 
     return finalTx;
+  }
+
+  private getUniqueIdsForBatch(transactions: FileTransaction[]): string[] {
+    const seenAlready = new Set<string>();
+    return transactions.map((tx) => {
+      const uniqueDbId = tx.almostUniqueIdentifier;
+      let withPostfix = uniqueDbId;
+      let index = 2;
+      while (seenAlready.has(withPostfix)) {
+        withPostfix = `${uniqueDbId}-${index}`;
+        index += 1;
+      }
+
+      seenAlready.add(withPostfix);
+      return withPostfix;
+    });
   }
 }
