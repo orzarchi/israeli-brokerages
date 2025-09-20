@@ -1,23 +1,25 @@
-import BigNumber from 'bignumber.js';
-import { formatISODateString, formatLocaleDateString } from '@ordernet/common/formatting';
+import BigNumber from "bignumber.js";
+import {
+  formatISODateString,
+  formatLocaleDateString,
+} from "../common/formatting";
 import {
   ACCOUNT_CURRENCY,
   ORDERNET_CALCULATION_DECIMAL_PLACES,
   ZERO,
-} from '@ordernet/common/consts';
-import crypto from 'crypto';
-import _ from 'lodash';
-import { Currency } from '@ordernet/common/types';
+} from "../domain/consts";
+import crypto from "crypto";
+import { Currency } from "../common/types";
 
 export default class FileTransaction {
   date: Date = new Date(0);
-  symbol = '';
+  symbol = "";
   quantity: BigNumber = ZERO;
   price: BigNumber = ZERO;
   inbound: BigNumber = ZERO;
   outbound: BigNumber = ZERO;
-  notes = '';
-  type = '';
+  notes = "";
+  type = "";
   balance: BigNumber = ZERO;
   commission: BigNumber = ZERO;
   approximateCapitalGainsTax: BigNumber = ZERO;
@@ -47,20 +49,32 @@ export default class FileTransaction {
   }
 
   get almostUniqueIdentifier(): string {
-    return `${formatISODateString(this.date)}-${this.type}-${this.quantity}-${this.price}-${
-      this.notes
-    }-${this.balance}`.replace(/[\/\\]/g, '_');
+    return `${formatISODateString(this.date)}-${this.type}-${this.quantity}-${
+      this.price
+    }-${this.notes}-${this.balance}`.replace(/[/\\]/g, "_");
   }
 
   get hash(): string {
-    return crypto.createHash('md5').update(this.almostUniqueIdentifier).digest('hex');
+    return crypto
+      .createHash("md5")
+      .update(this.almostUniqueIdentifier)
+      .digest("hex");
   }
 
-  offsetsTransaction({ date, type, notes, price, quantity, symbol }: FileTransaction): boolean {
+  offsetsTransaction({
+    date,
+    type,
+    notes,
+    price,
+    quantity,
+    symbol,
+  }: FileTransaction): boolean {
     return (
       date.valueOf() === this.date.valueOf() &&
       type === this.type &&
-      (notes === this.notes || [notes, this.notes].includes('ביטול') || symbol === this.symbol) &&
+      (notes === this.notes ||
+        [notes, this.notes].includes("ביטול") ||
+        symbol === this.symbol) &&
       price.eq(this.price) &&
       !quantity.isZero() &&
       quantity.negated().eq(this.quantity)

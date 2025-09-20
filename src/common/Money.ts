@@ -1,6 +1,6 @@
-import BigNumber from 'bignumber.js';
-import { MONEY_DECIMAL_PLACES, ONE, ZERO } from './consts';
-import { formatMoney } from '@ordernet/common/formatting';
+import BigNumber from "bignumber.js";
+import { MONEY_DECIMAL_PLACES, ONE, ZERO } from "../domain/consts";
+import { formatMoney } from "./formatting";
 
 export class Money {
   amount: BigNumber;
@@ -10,7 +10,7 @@ export class Money {
 
   constructor(amount: BigNumber.Value, currency: string) {
     this.amount = new BigNumber(amount);
-    this.currency = (currency ?? '').toUpperCase();
+    this.currency = (currency ?? "").toUpperCase();
   }
 
   comparedTo(amount: BigNumber | Money): number | null {
@@ -64,7 +64,9 @@ export class Money {
       return this;
     }
     return new Money(
-      this.amount.multipliedBy(exchangeRate).decimalPlaces(MONEY_DECIMAL_PLACES),
+      this.amount
+        .multipliedBy(exchangeRate)
+        .decimalPlaces(MONEY_DECIMAL_PLACES),
       currency
     );
   }
@@ -72,10 +74,15 @@ export class Money {
   static sum(monies: Money[], currency: string): Money {
     const aMoney = monies.find((x) => x.currency !== currency);
     if (aMoney) {
-      throw new Error(`Incompatible currency (${aMoney.toString()} -> ${currency})`);
+      throw new Error(
+        `Incompatible currency (${aMoney.toString()} -> ${currency})`
+      );
     }
 
-    const total = monies.reduce((total, current) => total.add(current), Money.ZERO(currency));
+    const total = monies.reduce(
+      (total, current) => total.add(current),
+      Money.ZERO(currency)
+    );
     total.amount = total.amount.decimalPlaces(MONEY_DECIMAL_PLACES);
     return total;
   }

@@ -1,9 +1,9 @@
-import BigNumber from 'bignumber.js';
-import { Currency, OptionContract } from '@ordernet/common/types';
-import { ACCOUNT_CURRENCY, ONE } from '@ordernet/common/consts';
-import { OrderSide } from '@ordernet/common/enums';
-import _ from 'lodash';
-import { startOfDay } from 'date-fns';
+import BigNumber from "bignumber.js";
+import { Currency, OptionContract } from "../common/types";
+import { ACCOUNT_CURRENCY, ONE } from "./consts";
+import { OrderSide } from "./enums";
+import _ from "lodash";
+import { startOfDay } from "date-fns";
 
 export interface CashEvent {
   currency: Currency;
@@ -26,14 +26,24 @@ export class BaseEvent {
 
   innerEquals(other: BaseEvent, omit: string[] = []): boolean {
     return _.isEqual(
-      { ..._.omit(this, 'ordernetTransaction', ...omit), timestamp: startOfDay(this.timestamp) },
-      { ..._.omit(other, 'ordernetTransaction', ...omit), timestamp: startOfDay(other.timestamp) }
+      {
+        ..._.omit(this, "ordernetTransaction", ...omit),
+        timestamp: startOfDay(this.timestamp),
+      },
+      {
+        ..._.omit(other, "ordernetTransaction", ...omit),
+        timestamp: startOfDay(other.timestamp),
+      }
     );
   }
 }
 
 export class DepositEvent extends BaseEvent implements CashEvent {
-  constructor(public amount: BigNumber, public exchangeRate: BigNumber, public currency: Currency) {
+  constructor(
+    public amount: BigNumber,
+    public exchangeRate: BigNumber,
+    public currency: Currency
+  ) {
     super();
   }
 }
@@ -55,13 +65,17 @@ export class CommissionTakenEvent extends BaseEvent implements CashEvent {
     public currency: Currency,
     public symbol: string,
     public isPurchasing: boolean = false,
-    public notes: string = ''
+    public notes: string = ""
   ) {
     super();
   }
 }
 export class CommissionRefundedEvent extends BaseEvent implements CashEvent {
-  constructor(public amount: BigNumber, public currency: Currency, public exchangeRate: BigNumber) {
+  constructor(
+    public amount: BigNumber,
+    public currency: Currency,
+    public exchangeRate: BigNumber
+  ) {
     super();
   }
 }
@@ -156,7 +170,7 @@ export class DividendReceivedEvent extends BaseEvent implements CashEvent {
     if (this.isin !== other.isin) {
       return false;
     }
-    return super.innerEquals(other, [...omit, 'symbol']);
+    return super.innerEquals(other, [...omit, "symbol"]);
   }
 }
 
@@ -179,7 +193,7 @@ export class PaymentInLieuOfDividend extends BaseEvent implements CashEvent {
     if (this.isin !== other.isin) {
       return false;
     }
-    return super.innerEquals(other, [...omit, 'symbol']);
+    return super.innerEquals(other, [...omit, "symbol"]);
   }
 }
 
@@ -202,7 +216,7 @@ export class DividendTaxPaidEvent extends BaseEvent implements CashEvent {
     if (this.isin !== other.isin) {
       return false;
     }
-    return super.innerEquals(other, [...omit, 'symbol']);
+    return super.innerEquals(other, [...omit, "symbol"]);
   }
 }
 
@@ -215,7 +229,11 @@ export class CapitalTaxPaidEvent extends BaseEvent implements CashEvent {
 }
 
 export class TaxReturnReceivedEvent extends BaseEvent implements CashEvent {
-  constructor(public amount: BigNumber, public currency: Currency, public exchangeRate: BigNumber) {
+  constructor(
+    public amount: BigNumber,
+    public currency: Currency,
+    public exchangeRate: BigNumber
+  ) {
     super();
   }
 }
@@ -236,13 +254,21 @@ export class SharesDepositedEvent extends BaseEvent {
 }
 
 export class SharesWithdrawnEvent extends BaseEvent {
-  constructor(public symbol: string, public quantity: BigNumber, public currency: Currency) {
+  constructor(
+    public symbol: string,
+    public quantity: BigNumber,
+    public currency: Currency
+  ) {
     super();
   }
 }
 
 export class SharesGrantedEvent extends BaseEvent {
-  constructor(public symbol: string, public quantity: BigNumber, public currency: Currency) {
+  constructor(
+    public symbol: string,
+    public quantity: BigNumber,
+    public currency: Currency
+  ) {
     super();
   }
 }
@@ -267,7 +293,10 @@ export class CashAdjustedEvent extends BaseEvent implements CashEvent {
   }
 }
 
-export class BrokerManagementFeePaidEvent extends BaseEvent implements CashEvent {
+export class BrokerManagementFeePaidEvent
+  extends BaseEvent
+  implements CashEvent
+{
   currency = ACCOUNT_CURRENCY;
   exchangeRate = ONE;
   constructor(public amount: BigNumber) {
@@ -276,13 +305,21 @@ export class BrokerManagementFeePaidEvent extends BaseEvent implements CashEvent
 }
 
 export class FeePaidEvent extends BaseEvent implements CashEvent {
-  constructor(public amount: BigNumber, public exchangeRate: BigNumber, public currency: Currency) {
+  constructor(
+    public amount: BigNumber,
+    public exchangeRate: BigNumber,
+    public currency: Currency
+  ) {
     super();
   }
 }
 
 export class SymbolChangedEvent extends BaseEvent {
-  constructor(public symbol: string, public newSymbol: string, public newIsin: string) {
+  constructor(
+    public symbol: string,
+    public newSymbol: string,
+    public newIsin: string
+  ) {
     super();
   }
 }
@@ -320,13 +357,19 @@ export class ForeignSharesProfitMovedEvent extends BaseEvent {
   }
 }
 
-export class TaxCommitmentIncreasedEvent extends BaseEvent implements CashEvent {
+export class TaxCommitmentIncreasedEvent
+  extends BaseEvent
+  implements CashEvent
+{
   constructor(public amount: BigNumber, public currency: Currency) {
     super();
   }
 }
 
-export class TaxCommitmentDecreasedEvent extends BaseEvent implements CashEvent {
+export class TaxCommitmentDecreasedEvent
+  extends BaseEvent
+  implements CashEvent
+{
   constructor(public amount: BigNumber, public currency: Currency) {
     super();
   }
@@ -345,7 +388,11 @@ export class CapitalTaxBenefitResetEvent extends BaseEvent {
 }
 
 export class SplitByQuantityEvent extends BaseEvent {
-  constructor(public symbol: string, public quantityChange: BigNumber, public currency: Currency) {
+  constructor(
+    public symbol: string,
+    public quantityChange: BigNumber,
+    public currency: Currency
+  ) {
     super();
   }
 }
@@ -363,14 +410,22 @@ export class ReverseSplitEvent extends BaseEvent {
 }
 
 export class ReverseSplitByQuantityEvent extends BaseEvent {
-  constructor(public symbol: string, public quantityChange: BigNumber, public currency: Currency) {
+  constructor(
+    public symbol: string,
+    public quantityChange: BigNumber,
+    public currency: Currency
+  ) {
     super();
   }
 }
 export class BondPartiallyMaturedEvent extends BaseEvent implements CashEvent {
   public currency = ACCOUNT_CURRENCY;
 
-  constructor(public symbol: string, public amount: BigNumber, public quantity: BigNumber) {
+  constructor(
+    public symbol: string,
+    public amount: BigNumber,
+    public quantity: BigNumber
+  ) {
     super();
   }
 }
@@ -392,25 +447,41 @@ export class RightsIssuedEvent extends BaseEvent {
 }
 
 export class RightsRedeemedEvent extends BaseEvent {
-  constructor(public symbol: string, public quantity: BigNumber, public price: BigNumber) {
+  constructor(
+    public symbol: string,
+    public quantity: BigNumber,
+    public price: BigNumber
+  ) {
     super();
   }
 }
 
 export class OptionsRedeemedEvent extends BaseEvent {
-  constructor(public symbol: string, public quantity: BigNumber, public price: BigNumber) {
+  constructor(
+    public symbol: string,
+    public quantity: BigNumber,
+    public price: BigNumber
+  ) {
     super();
   }
 }
 
 export class RightsPurchasedEvent extends BaseEvent {
-  constructor(public symbol: string, public quantity: BigNumber, public price: BigNumber) {
+  constructor(
+    public symbol: string,
+    public quantity: BigNumber,
+    public price: BigNumber
+  ) {
     super();
   }
 }
 
 export class RightsSoldEvent extends BaseEvent {
-  constructor(public symbol: string, public quantity: BigNumber, public price: BigNumber) {
+  constructor(
+    public symbol: string,
+    public quantity: BigNumber,
+    public price: BigNumber
+  ) {
     super();
   }
 }
@@ -420,8 +491,15 @@ export class PositionOrRightsExpiredEvent extends BaseEvent {
     super();
   }
 }
-export class BalanceInterestAccruedEvent extends BaseEvent implements CashEvent {
-  constructor(public amount: BigNumber, public exchangeRate: BigNumber, public currency: Currency) {
+export class BalanceInterestAccruedEvent
+  extends BaseEvent
+  implements CashEvent
+{
+  constructor(
+    public amount: BigNumber,
+    public exchangeRate: BigNumber,
+    public currency: Currency
+  ) {
     super();
   }
 }
@@ -438,7 +516,10 @@ export class InterestAccruedEvent extends BaseEvent implements CashEvent {
   }
 }
 
-export class OverdraftInterestCollectedEvent extends BaseEvent implements CashEvent {
+export class OverdraftInterestCollectedEvent
+  extends BaseEvent
+  implements CashEvent
+{
   constructor(
     public amount: BigNumber,
     public exchangeRate: BigNumber | null,
@@ -450,13 +531,21 @@ export class OverdraftInterestCollectedEvent extends BaseEvent implements CashEv
 }
 
 export class OptionsPurchasedEvent extends BaseEvent {
-  constructor(public symbol: string, public quantity: BigNumber, public price: BigNumber) {
+  constructor(
+    public symbol: string,
+    public quantity: BigNumber,
+    public price: BigNumber
+  ) {
     super();
   }
 }
 
 export class OptionsSoldEvent extends BaseEvent {
-  constructor(public symbol: string, public quantity: BigNumber, public price: BigNumber) {
+  constructor(
+    public symbol: string,
+    public quantity: BigNumber,
+    public price: BigNumber
+  ) {
     super();
   }
 }

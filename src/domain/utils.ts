@@ -1,6 +1,6 @@
-import { isArray, isPlainObject, map, mapValues } from 'lodash';
-import BigNumber from 'bignumber.js';
-import { ZERO } from '@ordernet/common/consts';
+import { isArray, isPlainObject, map, mapValues } from "lodash";
+import BigNumber from "bignumber.js";
+import { ZERO } from "./consts";
 
 export const mapValuesDeep = <T>(
   obj: T,
@@ -10,7 +10,9 @@ export const mapValuesDeep = <T>(
   isArray(obj)
     ? map(obj, (innerObj, idx) => mapValuesDeep(innerObj, fn, idx))
     : isPlainObject(obj)
-    ? mapValues(obj as Record<string, unknown>, (val, innerKey) => mapValuesDeep(val, fn, innerKey))
+    ? mapValues(obj as Record<string, unknown>, (val, innerKey) =>
+        mapValuesDeep(val, fn, innerKey)
+      )
     : fn(obj, key);
 
 export const isEmptyNumber = (num?: BigNumber) => {

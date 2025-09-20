@@ -1,54 +1,54 @@
-import _ from 'lodash';
-import { areSetsEqual } from '@ordernet/common/utils';
+import _ from "lodash";
+import { areSetsEqual } from "./utils";
 
 // normalized exchange names using IB terminology (get from here https://www.interactivebrokers.com/en/index.php?f=1562)
 export enum Exchange {
   /** euronext amsterdam */
-  AEB = 'AEB',
+  AEB = "AEB",
   /** euronext ireland / Irish stock exchange */
-  ASX = 'ASX',
+  ASX = "ASX",
   /** euronext milan/ Borsa Italiana / Formerly (EuroTLX) */
-  BVME = 'BVME',
+  BVME = "BVME",
   /** Swiss Six */
-  EBS = 'EBS',
+  EBS = "EBS",
   /** Direct Edge / BATS */
-  EDGEA = 'EDGEA',
+  EDGEA = "EDGEA",
   /** Deutsche Boerse XETRA    */
-  FRA = 'FRA',
+  FRA = "FRA",
   /** GETTEX (Operated by Munich Stock Exchange)  */
-  GETTEX = 'GETTEX',
+  GETTEX = "GETTEX",
   /** Frankfurt Stock Exchange */
-  FWB = 'FWB',
+  FWB = "FWB",
   /** london stock exchange */
-  LSE = 'LSE',
+  LSE = "LSE",
   /** euronext paris */
-  SBF = 'SBF',
+  SBF = "SBF",
   /** Tel aviv */
-  TASE = 'TASE',
+  TASE = "TASE",
   /** Tokyo */
-  TSE = 'TSE',
+  TSE = "TSE",
   /** Nasdaq Stock Exchange */
-  NASDAQ = 'NASDAQ',
+  NASDAQ = "NASDAQ",
   /** New york Stock Exchange */
-  NYSE = 'NYSE',
+  NYSE = "NYSE",
 }
 
 // Operating mics (get from here https://www.tradinghours.com/mic)
 export const ExchangeMics: Record<Exchange, string> = {
-  AEB: 'XAMS',
-  ASX: 'XDUB',
-  BVME: 'XMIL',
-  EBS: 'XSWX',
-  EDGEA: 'EDGA',
-  FRA: 'XETR',
-  GETTEX: 'XMUN',
-  FWB: 'XFRA',
-  SBF: 'XPAR',
-  TSE: 'XJPX',
-  NASDAQ: 'XNAS',
-  NYSE: 'XNYS',
-  TASE: 'XTAE',
-  LSE: 'XLON',
+  AEB: "XAMS",
+  ASX: "XDUB",
+  BVME: "XMIL",
+  EBS: "XSWX",
+  EDGEA: "EDGA",
+  FRA: "XETR",
+  GETTEX: "XMUN",
+  FWB: "XFRA",
+  SBF: "XPAR",
+  TSE: "XJPX",
+  NASDAQ: "XNAS",
+  NYSE: "XNYS",
+  TASE: "XTAE",
+  LSE: "XLON",
 };
 
 const exchangeMicsByString = ExchangeMics as Record<string, string>;

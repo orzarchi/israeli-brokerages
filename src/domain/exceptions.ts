@@ -1,5 +1,5 @@
-import { BaseEvent } from '../models/events';
-import FileTransaction from '../../technical/models/FileTransaction';
+import { BaseEvent } from "./events";
+import FileTransaction from "../technical/FileTransaction";
 
 export class OrdernetError extends Error {}
 
@@ -9,7 +9,7 @@ export class OrdernetReplayError extends OrdernetError {
     public lastEvent?: BaseEvent,
     public innerException?: Error
   ) {
-    super(innerException?.message ?? 'Ordernet replay error');
+    super(innerException?.message ?? "Ordernet replay error");
     if (innerException) {
       this.stack = innerException.stack;
     }
